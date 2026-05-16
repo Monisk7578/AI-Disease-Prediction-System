@@ -1,0 +1,108 @@
+{
+  "name": "AI Disease Prediction → Telegram",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-disease/prediction",
+        "responseMode": "onReceived",
+        "responseData": "={{{\"status\":\"received\"}}}"
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "age",
+              "value": "={{ $json[\"age\"] || \"-\" }}"
+            },
+            {
+              "name": "weight",
+              "value": "={{ $json[\"weight\"] || \"-\" }}"
+            },
+            {
+              "name": "symptoms_raw",
+              "value": "={{ Array.isArray($json[\"symptoms\"]) ? $json[\"symptoms\"].join(\", \") : ($json[\"symptoms\"] || \"-\") }}"
+            },
+            {
+              "name": "predicted_disease",
+              "value": "={{ $json[\"predicted_disease\"] || \"-\" }}"
+            },
+            {
+              "name": "medicine",
+              "value": "={{ $json[\"medicine\"] || \"-\" }}"
+            },
+            {
+              "name": "dosage",
+              "value": "={{ $json[\"dosage\"] || \"-\" }}"
+            },
+            {
+              "name": "confidence",
+              "value": "={{ $json[\"confidence\"] || \"N/A\" }}"
+            },
+            {
+              "name": "timestamp",
+              "value": "={{ $json[\"timestamp\"] || new Date().toISOString() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Set Message Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json[\"chat_id\"] || \"<PUT_CHAT_ID_HERE>\" }}",
+        "text": "={{\n\"<b>Disease Prediction Result 🚑</b>\\n\" +\n\"<b>Age:</b> \" + $json[\"age\"] + \"\\n\" +\n\"<b>Weight:</b> \" + $json[\"weight\"] + \"\\n\" +\n\"<b>Symptoms:</b> \" + $json[\"symptoms_raw\"] + \"\\n\" +\n\"<b>Predicted:</b> \" + $json[\"predicted_disease\"] + \"\\n\" +\n\"<b>Medicine:</b> \" + $json[\"medicine\"] + \"\\n\" +\n\"<b>Dosage:</b> \" + $json[\"dosage\"] + \"\\n\" +\n\"<b>Confidence:</b> \" + $json[\"confidence\"] + \"\\n\" +\n\"<b>Time:</b> \" + $json[\"timestamp\"]\n}}",
+        "options": {
+          "parseMode": "HTML",
+          "disableNotification": false
+        }
+      },
+      "name": "Telegram Send Message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [650, 300],
+      "credentials": {
+        "telegramApi": {
+          "id": "<replace-with-credential-id>",
+          "name": "TelegramBot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Set Message Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Message Fields": {
+      "main": [
+        [
+          {
+            "node": "Telegram Send Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
